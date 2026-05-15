@@ -1,0 +1,26 @@
+from typing import Protocol, Optional
+from app.domain.auth_entities import Credential, RefreshToken
+
+class CredentialRepositoryPort(Protocol):
+    async def save(self, credential: Credential) -> None:
+        ...
+    async def get_by_user_id(self, user_id: str) -> Optional[Credential]:
+        ...
+
+class TokenRepositoryPort(Protocol):
+    async def save_refresh_token(self, token: RefreshToken) -> None:
+        ...
+    async def get_refresh_token(self, token_id: str) -> Optional[RefreshToken]:
+        ...
+
+class TokenProviderPort(Protocol):
+    async def generate_access_token(self, user_id: str, role: str) -> str:
+        ...
+    async def generate_refresh_token(self, user_id: str) -> str:
+        ...
+    async def verify_access_token(self, token: str) -> dict:
+        """Returns payload like {'user_id': ..., 'role': ...}"""
+        ...
+    async def decode_refresh_token(self, token: str) -> dict:
+        """Returns payload like {'token_id': ..., 'user_id': ...}"""
+        ...
